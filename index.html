@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Finde deinen Zwilling! – Erstelle druckbare Identitätskarten für eine mündliche Aktivität im Unterricht.">
+<title>Finde deinen Zwilling!</title>
+<style>
+:root{--ink:#172b4d;--muted:#62718a;--blue:#2457a7;--blue-dark:#173f80;--pale:#eef4fc;--line:#d8e0ec;--paper:#fff;--bg:#f4f6fa;--green:#237a57;--red:#b33a3a;--shadow:0 8px 26px rgba(26,48,82,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.45}
+header{background:linear-gradient(115deg,#183d78,#2b65b5);color:white;padding:28px max(22px,calc((100% - 1120px)/2));}
+header .eyebrow{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;opacity:.82;font-weight:700}
+h1{font-size:clamp(2rem,4vw,2.8rem);margin:5px 0 3px;letter-spacing:-.03em}
+header p{margin:0;color:#e3edff;max-width:680px}
+main{max-width:1120px;margin:28px auto 60px;padding:0 20px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 20px;box-shadow:var(--shadow)}
+.panel h2{font-size:1.2rem;margin:0 0 5px}
+.sub{color:var(--muted);font-size:.92rem;margin:0 0 18px}
+.top-grid{display:grid;grid-template-columns: minmax(220px,330px) 1fr;gap:24px;align-items:start}
+label{font-weight:700;font-size:.92rem;display:block;margin-bottom:7px}
+input[type=number],.value-input{width:100%;border:1px solid #c8d3e2;border-radius:8px;padding:10px 11px;font:inherit;color:var(--ink);background:white;min-width:0}
+input:focus{outline:3px solid #cfe0fb;border-color:var(--blue)}
+.hint{font-size:.82rem;color:var(--muted);margin-top:6px}
+.level-toggle{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:.9rem;font-weight:700}
+.level-toggle input{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.level-explanation{font-size:.8rem;color:var(--muted);margin:5px 0 0}
+.criteria{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.criterion-option{border:1px solid var(--line);border-radius:9px;padding:10px 11px;display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;cursor:pointer;background:#fff}
+.criterion-option:has(input:checked){background:var(--pale);border-color:#9bb8e5}
+.criterion-option input{accent-color:var(--blue);width:16px;height:16px;margin:0}
+.criterion-option input:disabled{opacity:.35}
+.criterion-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.criterion-tools .hint{margin:0}
+.other-title{margin:0 0 12px}
+.other-title input{width:100%;border:1px solid #c8d3e2;border-radius:8px;padding:9px 10px;font:inherit;color:var(--ink)}
+#valueSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.value-section{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.value-section h3{margin:0 0 3px;font-size:1rem}
+.value-section .section-note{font-size:.8rem;color:var(--muted);margin:0 0 12px}
+.value-list{display:grid;gap:7px}
+.value-row{display:flex;gap:7px;align-items:center}
+.value-row input{flex:1}
+.remove-value{border:0;background:#f2f4f8;color:#66758b;border-radius:7px;width:36px;height:39px;font-size:1.2rem;cursor:pointer}
+.remove-value:hover{background:#fceaea;color:var(--red)}
+.add-value{margin-top:10px;border:1px solid #b9cbe5;background:#f5f8fd;color:var(--blue-dark);font-weight:700;border-radius:8px;padding:8px 12px;cursor:pointer}
+.add-value:hover{background:#eaf1fc}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button.primary,button.secondary{border-radius:9px;padding:11px 17px;font:700 .94rem Arial,sans-serif;cursor:pointer}
+button.primary{border:1px solid var(--blue);background:var(--blue);color:white}
+button.primary:hover{background:var(--blue-dark)}
+button.secondary{border:1px solid #c6d2e2;background:white;color:var(--ink)}
+button.secondary:hover{background:#f3f6fb}
+button:disabled{opacity:.45;cursor:not-allowed}
+#message{margin-top:14px;padding:12px 14px;border-radius:9px;display:none;font-size:.9rem}
+#message.error{display:block;background:#fff0f0;border:1px solid #f0caca;color:#8f2828}
+#message.success{display:block;background:#edf8f2;border:1px solid #c7e6d3;color:#216446}
+#previewPanel{display:none}
+.preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.preview-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.identity-card{border:1px solid #bfcbd9;border-radius:10px;padding:13px;background:white;break-inside:avoid;page-break-inside:avoid;min-width:0}
+.portrait-wrap{height:112px;display:flex;justify-content:center;align-items:center;margin-bottom:5px}
+.portrait{height:106px;width:106px;object-fit:contain;border-radius:8px}
+.portrait-fallback{height:100px;width:100px;border-radius:50%;background:#eef2f7;display:flex;align-items:center;justify-content:center;color:#718096;font-size:.8rem;text-align:center;padding:8px}
+.person-name{position:relative;text-align:center;font-size:1.18rem;font-weight:800;margin:0 0 11px;color:#183d78;min-height:30px;display:flex;align-items:center;justify-content:center}
+.sit-marker{display:inline-block;vertical-align:middle;width:30px;height:30px;object-fit:contain;margin-left:8px;flex:0 0 30px}
+.identity-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.85rem}
+.identity-table td{border:1px solid #9eacbd;padding:7px 8px;vertical-align:middle;overflow-wrap:anywhere}
+.identity-table td:first-child{width:42%;font-weight:700;background:#f2f5f9}
+.criterion-icon{display:block;width:auto;height:7mm;max-width:100%;object-fit:contain;margin:0 auto}
+.small-note{font-size:.82rem;color:var(--muted)}
+#printArea{display:none}
+footer{text-align:center;color:#77849a;font-size:.78rem;padding:0 20px 30px}
+@media(max-width:850px){.criteria{grid-template-columns:repeat(3,minmax(0,1fr))}.top-grid{grid-template-columns:1fr}}
+@media(max-width:620px){main{padding:0 12px}.panel{padding:17px}.criteria{grid-template-columns:repeat(2,minmax(0,1fr))}#valueSections{grid-template-columns:1fr}.preview-pair{grid-template-columns:1fr}.preview-heading{align-items:flex-start;flex-direction:column}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ body{background:white;color:#111;font-family:Arial,Helvetica,sans-serif}
+ header,main,footer{display:none!important}
+ #printArea{display:block!important}
+ #printArea .print-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:7mm 6mm}
+ #printArea .identity-card{width:calc(50% - 3mm);border:1px solid #555;border-radius:0;padding:3.5mm;box-shadow:none;margin:0}
+ #printArea .portrait-wrap{height:29mm;margin-bottom:1mm}
+ #printArea .portrait{height:28mm;width:28mm}
+ #printArea .portrait-fallback{height:27mm;width:27mm;font-size:7pt}
+ #printArea .person-name{font-size:12pt;margin:0 0 2.5mm;color:#111}
+ #printArea .sit-marker{width:30px;height:30px;margin-left:8px}
+ #printArea .identity-table{font-size:8.5pt}
+ #printArea .identity-table tr{height:10mm}
+ #printArea .identity-table td{height:10mm;padding:1mm 1.8mm;border:0.25mm solid #666;line-height:1.05}
+ #printArea .criterion-icon{height:7mm;max-height:7mm;width:auto;max-width:100%}
+ #printArea .identity-table td:first-child{background:#f0f0f0}
+ #printArea .identity-card{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Mündliche Aktivität im Unterricht</div>
+  <h1>Finde deinen Zwilling!</h1>
+  <p>Erstelle Identitätskarten und lass die Kinder den Mitschüler oder die Mitschülerin mit dem gleichen Profil finden.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>1. Klasse einrichten</h2>
+    <p class="sub">Lege die Anzahl der Kinder und die Merkmale fest, mit denen sie sich beschreiben.</p>
+    <div class="top-grid">
+      <div>
+        <label for="classSize">Anzahl der Kinder</label>
+        <input id="classSize" type="number" min="6" max="30" step="1" value="6">
+        <div class="hint">Wähle eine Zahl zwischen 6 und 30. Bei einer ungeraden Teilnehmerzahl wird ein zusätzlicher Ausweis ausgestellt, damit die Lehrkraft teilnehmen kann.</div>
+        <label class="level-toggle" for="preA1"><input id="preA1" type="checkbox"> pre-A1</label>
+        <p class="level-explanation">Wenn du pre-A1 auswählst, werden die Kriterien in der Tabelle durch Symbole ersetzt.</p>
+      </div>
+      <div>
+        <label>Wähle die Identitätsmerkmale aus</label>
+        <div class="criteria" id="criteriaOptions"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Angaben eintragen</h2>
+    <p class="sub">Trage für jedes ausgewählte Merkmal mögliche Antworten ein. Für „Alter“ sind genau 2 Werte erforderlich, für alle anderen Merkmale mindestens 3. Leere Felder werden ignoriert.</p>
+    <div id="emptyCriteria" class="small-note">Wähle oben mindestens ein Merkmal aus, um passende Angaben einzutragen.</div>
+    <div id="valueSections"></div>
+    <div class="actions">
+      <button class="primary" id="previewBtn" type="button">Erstes Kartenpaar anzeigen</button>
+      <button class="secondary" id="pdfBtn" type="button" disabled>PDF erstellen</button>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="previewPanel">
+    <div class="preview-heading">
+      <div><h2>3. Vorschau</h2><p class="sub" style="margin:3px 0 0">Das erste Kartenpaar wird unten angezeigt.</p></div>
+      <span class="small-note" id="previewMeta"></span>
+    </div>
+    <div class="preview-pair" id="previewCards"></div>
+    <div class="actions"><button class="primary" id="previewPdfBtn" type="button">PDF erstellen</button></div>
+    <p class="small-note">Wähle im Druckfenster „Als PDF speichern“ als Ziel. Druckeinstellungen: A4, Hochformat, Skalierung 100 % (oder Standard).</p>
+  </section>
+</main>
+<footer>Finde deinen Zwilling! · Material für den Unterricht
+<br>Inspiriert von der Arbeit des PES an der Faculté de l'Education in Nîmes (Gard, Frankreich) – November 2026</footer>
+<div id="printArea" aria-hidden="true"></div>
+<script>
+'use strict';
+const IDENTITIES = [
+  {image:'Face_01.jpg',name:'Marlene',pair:1},
+  {image:'Face_02.jpg',name:'Frieda',pair:1},
+  {image:'Face_03.jpg',name:'Oskar',pair:2},
+  {image:'Face_04.jpg',name:'Greta',pair:2},
+  {image:'Face_05.jpg',name:'Emma',pair:3},
+  {image:'Face_06.jpg',name:'Ida',pair:3},
+  {image:'Face_07.jpg',name:'Simon',pair:4},
+  {image:'Face_08.jpg',name:'Emil',pair:4},
+  {image:'Face_09.jpg',name:'Leni',pair:5},
+  {image:'Face_10.jpg',name:'Lotta',pair:5},
+  {image:'Face_11.jpg',name:'Nele',pair:6},
+  {image:'Face_12.jpg',name:'Thea',pair:6},
+  {image:'Face_13.jpg',name:'Mathilda',pair:7},
+  {image:'Face_14.jpg',name:'Johanna',pair:7},
+  {image:'Face_15.jpg',name:'Lina',pair:8},
+  {image:'Face_16.jpg',name:'Ella',pair:8},
+  {image:'Face_17.jpg',name:'Hannah',pair:9},
+  {image:'Face_18.jpg',name:'Luisa',pair:9},
+  {image:'Face_19.jpg',name:'Clara',pair:10},
+  {image:'Face_20.jpg',name:'Paula',pair:10},
+  {image:'Face_21.jpg',name:'Mia',pair:11},
+  {image:'Face_22.jpg',name:'Charlotte',pair:11},
+  {image:'Face_23.jpg',name:'Anton',pair:12},
+  {image:'Face_24.jpg',name:'Leonie',pair:12},
+  {image:'Face_25.jpg',name:'Sophie',pair:13},
+  {image:'Face_26.jpg',name:'Anna',pair:13},
+  {image:'Face_27.jpg',name:'Rosalie',pair:14},
+  {image:'Face_28.jpg',name:'Elisa',pair:14},
+  {image:'Face_29.jpg',name:'Lena',pair:15},
+  {image:'Face_30.jpg',name:'Henry',pair:15}
+];
+const CRITERIA = ['Alter','Stadt','Telefonnummer','Brüder','Schwestern','Lieblingsessen','Lieblingsfarbe','Haustier','Sport','Sonstiges'];
+const ICON_FILES = {'Alter':'birthday.png','Stadt':'city.png','Telefonnummer':'phone.png','Brüder':'brother.png','Schwestern':'sister.png','Lieblingsessen':'food.png','Lieblingsfarbe':'brush.png','Haustier':'pet.png','Sport':'sport.png','Sonstiges':'other.png'};
+const NUMERIC_CRITERIA = new Set(['Alter','Telefonnummer','Brüder','Schwestern']);
+const selected = new Set();
+const valuesByCriterion = {};
+const titlesByCriterion = {};
+let generatedCards = [];
+let currentProfiles = [];
+const $ = id => document.getElementById(id);
+
+function init(){
+  renderCriterionOptions();
+  $('classSize').addEventListener('input',()=>invalidateGenerated());
+  $('previewBtn').addEventListener('click',showPreview);
+  $('pdfBtn').addEventListener('click',printCards);
+  $('previewPdfBtn').addEventListener('click',printCards);
+}
+function renderCriterionOptions(){
+  const options=$('criteriaOptions');options.innerHTML='';
+  CRITERIA.forEach((name,index)=>{
+    const label=document.createElement('label');label.className='criterion-option';
+    const cb=document.createElement('input');cb.type='checkbox';cb.value=name;cb.id='criterion-'+index;cb.checked=selected.has(name);
+    cb.addEventListener('change',()=>toggleCriterion(name,cb.checked));
+    const span=document.createElement('span');span.textContent=name;
+    label.append(cb,span);options.append(label);
+  });
+}
+function toggleCriterion(name,isSelected){
+  if(isSelected){
+    selected.add(name);
+    if(!valuesByCriterion[name]){
+      if(name==='Alter') valuesByCriterion[name]=['',''];
+      else if(name==='Stadt') valuesByCriterion[name]=['Berlin','Hamburg','München'];
+      else valuesByCriterion[name]=['','',''];
+    }
+    if(name==='Sonstiges'&&!titlesByCriterion[name])titlesByCriterion[name]='';
+  }else selected.delete(name);
+  renderCriterionOptions();renderValueSections();invalidateGenerated();
+}
+function renderValueSections(){
+  const root=$('valueSections');root.innerHTML='';
+  $('emptyCriteria').style.display=selected.size?'none':'block';
+  CRITERIA.filter(c=>selected.has(c)).forEach(name=>{
+    const section=document.createElement('div');section.className='value-section';
+    const displayName=name==='Sonstiges'?(titlesByCriterion.Other||'Sonstiges'):name;
+    const title=document.createElement('h3');title.textContent=name==='Sonstiges'?'Sonstiges':displayName;
+    const note=document.createElement('p');note.className='section-note';
+    if(name==='Alter')note.textContent='Gib genau 2 unterschiedliche Zahlen ein.';
+    else if(NUMERIC_CRITERIA.has(name))note.textContent=(name==='Brüder'||name==='Schwestern'?'Nur Zahlen. Zähle deinen Zwilling nicht mit.':'Gib mindestens 3 unterschiedliche Zahlen ein.');
+    else if(name==='Stadt')note.textContent='Drei Beispielstädte sind vorgegeben. Du kannst sie ändern oder weitere hinzufügen.';
+    else if(name==='Sonstiges')note.textContent='Gib diesem Merkmal einen Titel und trage mindestens 3 unterschiedliche Werte ein.';
+    else note.textContent='Gib mindestens 3 unterschiedliche Werte ein.';
+    if(name==='Sonstiges'){
+      const titleWrap=document.createElement('div');titleWrap.className='other-title';
+      const titleInput=document.createElement('input');titleInput.type='text';titleInput.placeholder='Titel des Merkmals eingeben';titleInput.value=titlesByCriterion.Other||'';titleInput.setAttribute('aria-label','Titel des sonstigen Merkmals');
+      titleInput.addEventListener('input',()=>{titlesByCriterion.Other=titleInput.value;title.textContent=titleInput.value.trim()||'Sonstiges';invalidateGenerated(false);});
+      titleWrap.append(titleInput);section.append(title,note,titleWrap);
+    }else section.append(title,note);
+    if(name==='Brüder'||name==='Schwestern'){
+      const instruction=document.createElement('p');instruction.className='section-note';instruction.textContent='Zähle deinen Zwilling nicht mit.';instruction.style.fontWeight='700';section.append(instruction);
+    }
+    const list=document.createElement('div');list.className='value-list';
+    valuesByCriterion[name].forEach((value,index)=>{
+      const row=document.createElement('div');row.className='value-row';
+      const input=document.createElement('input');input.className='value-input';input.type='text';input.value=value;input.placeholder=NUMERIC_CRITERIA.has(name)?'Zahl eingeben':'Wert eingeben';input.setAttribute('aria-label',name+' – Wert '+(index+1));
+      if(NUMERIC_CRITERIA.has(name)){input.inputMode='numeric';input.pattern='[0-9]*';input.autocomplete='off';}
+      input.addEventListener('input',()=>{let v=input.value;if(NUMERIC_CRITERIA.has(name)){v=v.replace(/[^0-9]/g,'');input.value=v;}valuesByCriterion[name][index]=v;invalidateGenerated(false);});
+      const remove=document.createElement('button');remove.type='button';remove.className='remove-value';remove.textContent='×';remove.title='Wert entfernen';remove.setAttribute('aria-label','Wert für '+name+' entfernen: '+(index+1));
+      if(name==='Alter')remove.style.display='none';
+      remove.addEventListener('click',()=>{valuesByCriterion[name].splice(index,1);renderValueSections();invalidateGenerated();});
+      row.append(input,remove);list.append(row);
+    });
+    const add=document.createElement('button');add.type='button';add.className='add-value';add.textContent='+ Wert hinzufügen';
+    add.style.display=name==='Alter'?'none':'inline-block';
+    add.addEventListener('click',()=>{valuesByCriterion[name].push('');renderValueSections();const inputs=section.querySelectorAll('input.value-input');inputs[inputs.length-1]?.focus();invalidateGenerated();});
+    section.append(list,add);root.append(section);
+  });
+}
+function invalidateGenerated(clearMessage=true){
+  generatedCards=[];currentProfiles=[];$('pdfBtn').disabled=true;$('previewPanel').style.display='none';
+  if(clearMessage) hideMessage();
+}
+function showMessage(type,text){const m=$('message');m.className=type;m.textContent=text;}
+function hideMessage(){const m=$('message');m.className='';m.textContent='';}
+function collectAndValidate(){
+  const size=Number($('classSize').value);
+  if(!Number.isInteger(size)||size<6||size>30)throw new Error('Bitte gib eine Klassengröße zwischen 6 und 30 Kindern ein.');
+  if(selected.size===0)throw new Error('Bitte wähle mindestens ein Identitätsmerkmal aus.');
+  const criteria=[];
+  for(const name of CRITERIA){if(!selected.has(name))continue;
+    const vals=(valuesByCriterion[name]||[]).map(v=>v.trim()).filter(Boolean);
+    const minimum=name==='Alter'?2:3;
+    if(name==='Alter'&&vals.length!==2)throw new Error('Alter: Bitte gib genau 2 Zahlen ein.');
+    if(name!=='Alter'&&vals.length<minimum)throw new Error(name+': Bitte gib mindestens 3 Werte ein.');
+    if(NUMERIC_CRITERIA.has(name)&&vals.some(v=>!/^[0-9]+$/.test(v)))throw new Error(name+': Es sind nur Zahlen erlaubt. Bitte entferne Buchstaben und Sonderzeichen.');
+    const seen=new Set();const duplicates=[];
+    vals.forEach(v=>{const key=v.toLocaleLowerCase();if(seen.has(key))duplicates.push(v);seen.add(key);});
+    if(duplicates.length)throw new Error(name+': Doppelte Werte sind nicht erlaubt ('+[...new Set(duplicates)].join(', ')+').');
+    if(name==='Sonstiges'&&!titlesByCriterion.Other.trim())throw new Error('Sonstiges: Bitte gib einen Titel für dieses Merkmal ein.');
+    const label=name==='Sonstiges'?titlesByCriterion.Other.trim():name;
+    criteria.push({name:label,values:vals,sourceName:name});
+  }
+  const pairCount=Math.ceil(size/2);
+  const combinationCount=criteria.reduce((total,c)=>total*c.values.length,1);
+  if(combinationCount<pairCount)throw new Error('Es gibt nicht genügend unterschiedliche Profile für alle Identitätskarten. Du benötigst '+pairCount+' unterschiedliche Profile, aber mit den ausgewählten Merkmalen sind nur '+combinationCount+'. Bitte füge weitere Merkmalswerte hinzu oder wähle zusätzliche Merkmale aus.');
+  return {size,pairCount,criteria,combinationCount};
+}
+function createUniqueProfiles(criteria,count){
+  const profiles=[],seen=new Set();let attempts=0;
+  while(profiles.length<count&&attempts<200000){
+    attempts++;
+    const profile=criteria.map(c=>c.values[Math.floor(Math.random()*c.values.length)]);
+    const key=profile.map(v=>v.toLocaleLowerCase()).join('\u001f');
+    if(!seen.has(key)){seen.add(key);profiles.push(profile);}
+  }
+  if(profiles.length<count) throw new Error('Es konnten nicht genügend unterschiedliche Profile erstellt werden. Bitte füge weitere Werte oder Merkmale hinzu und versuche es erneut.');
+  return profiles;
+}
+function makeCard(identity,criteria,profile){return {identity,criteria,profile};}
+function buildCards(data){
+  const profiles=createUniqueProfiles(data.criteria,data.pairCount);
+  const cards=[];
+  for(let i=0;i<data.pairCount;i++){
+    const first=IDENTITIES[i*2],second=IDENTITIES[i*2+1];
+    cards.push(makeCard(first,data.criteria,profiles[i]));
+    cards.push(makeCard(second,data.criteria,profiles[i]));
+  }
+  currentProfiles=profiles;
+  generatedCards=cards;
+  return cards;
+}
+function makeIdentityCard(card,usePreA1Icons=false){
+  const article=document.createElement('article');article.className='identity-card';
+  const portraitWrap=document.createElement('div');portraitWrap.className='portrait-wrap';
+  const img=document.createElement('img');img.className='portrait';img.src='IMG/'+card.identity.image;img.alt='Porträt von '+card.identity.name;
+  img.onerror=()=>{const fallback=document.createElement('div');fallback.className='portrait-fallback';fallback.textContent=card.identity.image+' nicht gefunden';img.replaceWith(fallback);};
+  portraitWrap.append(img);
+  const name=document.createElement('div');name.className='person-name';const nameText=document.createElement('span');nameText.textContent=card.identity.name;name.append(nameText);
+  let sitMarker=null;
+  const imageNumber=Number((card.identity.image.match(/Face_(\d+)\.jpg/i)||[])[1]);
+  if(Number.isInteger(imageNumber)&&imageNumber%2===0){
+    sitMarker=document.createElement('img');
+    sitMarker.className='sit-marker';
+    sitMarker.src='IMG/sit.png';
+    sitMarker.alt='';
+    sitMarker.setAttribute('aria-hidden','true');
+    sitMarker.onerror=()=>sitMarker.remove();
+  }
+  const table=document.createElement('table');table.className='identity-table';const tbody=document.createElement('tbody');
+  card.criteria.forEach((criterion,index)=>{const tr=document.createElement('tr');const td1=document.createElement('td');if(usePreA1Icons){const icon=document.createElement('img');icon.className='criterion-icon';icon.src='IMG/Icon/'+ICON_FILES[criterion.sourceName];icon.alt='';icon.setAttribute('aria-hidden','true');icon.onerror=()=>{td1.textContent=criterion.name;};td1.append(icon);}else{td1.textContent=criterion.name;}const td2=document.createElement('td');td2.textContent=card.profile[index];tr.append(td1,td2);tbody.append(tr);});
+  table.append(tbody);if(sitMarker)name.append(sitMarker);article.append(portraitWrap,name,table);
+  if(card.criteria.some(c=>c.sourceName==='Brüder'||c.sourceName==='Schwestern')){const note=document.createElement('p');note.className='small-note';note.textContent='Zähle deinen Zwilling nicht mit.';note.style.textAlign='center';note.style.margin='7px 0 0';article.append(note);}
+  return article;
+}
+function showPreview(){
+  hideMessage();
+  try{
+    const data=collectAndValidate();const cards=buildCards(data);
+    $('previewCards').innerHTML='';$('previewCards').append(makeIdentityCard(cards[0]),makeIdentityCard(cards[1]));
+    $('previewMeta').textContent=data.pairCount+' Paare · '+cards.length+' Karten · '+data.combinationCount+' mögliche Profile';
+    $('previewPanel').style.display='block';$('pdfBtn').disabled=false;
+    showMessage('success','Deine Profile sind fertig. Jedes Kartenpaar hat dieselben Merkmale, und jedes Paar besitzt ein eigenes Profil.');
+    $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(error){showMessage('error',error.message);}
+}
+function printCards(){
+  if(!generatedCards.length){showPreview();if(!generatedCards.length)return;}
+  const area=$('printArea');area.innerHTML='';const grid=document.createElement('div');grid.className='print-grid';
+  const usePreA1Icons=$('preA1').checked;
+  generatedCards.forEach(card=>grid.append(makeIdentityCard(card,usePreA1Icons)));
+  area.append(grid);
+  window.print();
+}
+init();
+</script>
+</body>
+</html>
