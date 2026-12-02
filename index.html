@@ -114,8 +114,9 @@ header{padding-right:120px}
  body{background:white;color:#111;font-family:Arial,Helvetica,sans-serif}
  header,main,footer{display:none!important}
  #printArea{display:block!important}
- #printArea .print-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:7mm 6mm}
- #printArea .identity-card{width:calc(50% - 3mm);border:1px solid #555;border-radius:0;padding:3.5mm;box-shadow:none;margin:0}
+ #printArea .print-page{display:grid;grid-template-columns:1fr 1fr;gap:7mm 6mm;align-content:start;align-items:start;break-after:page;page-break-after:always}
+ #printArea .print-page:last-child{break-after:auto;page-break-after:auto}
+ #printArea .identity-card{width:auto;border:1px solid #555;border-radius:0;padding:3.5mm;box-shadow:none;margin:0}
  #printArea .portrait-wrap{height:29mm;margin-bottom:1mm}
  #printArea .portrait{height:28mm;width:28mm}
  #printArea .portrait-fallback{height:27mm;width:27mm;font-size:7pt}
@@ -231,6 +232,19 @@ function init(){
   $('previewBtn').addEventListener('click',showPreview);
   $('pdfBtn').addEventListener('click',printCards);
   $('previewPdfBtn').addEventListener('click',printCards);
+  $('preA1').addEventListener('change',refreshPreview);
+  Object.values(ICON_FILES).forEach(f=>{new Image().src='IMG/Icon/'+f;});
+  new Image().src='IMG/sit.png';
+}
+function refreshPreview(){
+  if(generatedCards.length<2||$('previewPanel').style.display==='none')return;
+  const on=$('preA1').checked;
+  $('previewCards').innerHTML='';
+  $('previewCards').append(makeIdentityCard(generatedCards[0],on),makeIdentityCard(generatedCards[1],on));
+}
+function waitForImages(root,timeout=5000){
+  const pending=[...root.querySelectorAll('img')].filter(i=>!i.complete).map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});}));
+  return Promise.race([Promise.all(pending),new Promise(r=>setTimeout(r,timeout))]);
 }
 function renderCriterionOptions(){
   const options=$('criteriaOptions');options.innerHTML='';
@@ -373,19 +387,28 @@ function showPreview(){
   hideMessage();
   try{
     const data=collectAndValidate();const cards=buildCards(data);
-    $('previewCards').innerHTML='';$('previewCards').append(makeIdentityCard(cards[0]),makeIdentityCard(cards[1]));
+    $('previewCards').innerHTML='';$('previewCards').append(makeIdentityCard(cards[0],$('preA1').checked),makeIdentityCard(cards[1],$('preA1').checked));
     $('previewMeta').textContent=data.pairCount+' Paare · '+cards.length+' Karten · '+data.combinationCount+' mögliche Profile';
     $('previewPanel').style.display='block';$('pdfBtn').disabled=false;
     showMessage('success','Deine Profile sind fertig. Jedes Kartenpaar hat dieselben Merkmale, und jedes Paar besitzt ein eigenes Profil.');
     $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(error){showMessage('error',error.message);}
 }
-function printCards(){
+async function printCards(){
   if(!generatedCards.length){showPreview();if(!generatedCards.length)return;}
-  const area=$('printArea');area.innerHTML='';const grid=document.createElement('div');grid.className='print-grid';
+  const area=$('printArea');area.innerHTML='';
   const usePreA1Icons=$('preA1').checked;
-  generatedCards.forEach(card=>grid.append(makeIdentityCard(card,usePreA1Icons)));
-  area.append(grid);
+  const first=generatedCards[0];
+  const hasNote=first.criteria.some(c=>c.sourceName==='Brüder'||c.sourceName==='Schwestern');
+  const cardHeight=51+10*first.criteria.length+(hasNote?9:0);
+  const rows=Math.max(1,Math.floor((250+7)/(cardHeight+7)));
+  const perPage=rows*2;
+  for(let i=0;i<generatedCards.length;i+=perPage){
+    const page=document.createElement('div');page.className='print-page';
+    generatedCards.slice(i,i+perPage).forEach(card=>page.append(makeIdentityCard(card,usePreA1Icons)));
+    area.append(page);
+  }
+  await waitForImages(area);
   window.print();
 }
 function alignLogo(){
