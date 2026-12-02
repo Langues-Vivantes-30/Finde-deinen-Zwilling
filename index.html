@@ -4,6 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Finde deinen Zwilling! – Erstelle druckbare Identitätskarten für eine mündliche Aktivität im Unterricht.">
+<!-- Icône d'onglet -->
+<link rel="icon" type="image/png" href="IMG/logoFYT.png">
+<link rel="apple-touch-icon" href="IMG/logoFYT.png">
+<!-- Aperçu lors du partage (Open Graph / réseaux sociaux) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Finde deinen Zwilling!">
+<meta property="og:title" content="Finde deinen Zwilling!">
+<meta property="og:description" content="Erstelle druckbare Identitätskarten für eine mündliche Aktivität im Unterricht.">
+<meta property="og:image" content="https://langues-vivantes-30.github.io/Finde-deinen-Zwilling/IMG/logoFYT-share.png">
+<meta property="og:image:secure_url" content="https://langues-vivantes-30.github.io/Finde-deinen-Zwilling/IMG/logoFYT-share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Finde deinen Zwilling!">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Finde deinen Zwilling!">
+<meta name="twitter:description" content="Erstelle druckbare Identitätskarten für eine mündliche Aktivität im Unterricht.">
+<meta name="twitter:image" content="https://langues-vivantes-30.github.io/Finde-deinen-Zwilling/IMG/logoFYT-share.png">
 <title>Finde deinen Zwilling!</title>
 <style>
 :root{--ink:#172b4d;--muted:#62718a;--blue:#2457a7;--blue-dark:#173f80;--pale:#eef4fc;--line:#d8e0ec;--paper:#fff;--bg:#f4f6fa;--green:#237a57;--red:#b33a3a;--shadow:0 8px 26px rgba(26,48,82,.08)}
@@ -13,6 +32,21 @@ header{background:linear-gradient(115deg,#183d78,#2b65b5);color:white;padding:28
 header .eyebrow{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;opacity:.82;font-weight:700}
 h1{font-size:clamp(2rem,4vw,2.8rem);margin:5px 0 3px;letter-spacing:-.03em}
 header p{margin:0;color:#e3edff;max-width:680px}
+header{position:relative}
+.header-logo{
+  --logo-h:150px;
+  position:absolute;
+  top:50%;
+  right:calc(max(0px,(100% - 1120px)/2) + 45px);
+  transform:translateY(-50%);
+  height:var(--logo-h);
+  width:auto;
+  padding:10px;
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+  object-fit:contain;
+}
 main{max-width:1120px;margin:28px auto 60px;padding:0 20px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 20px;box-shadow:var(--shadow)}
 .panel h2{font-size:1.2rem;margin:0 0 5px}
@@ -72,7 +106,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #printArea{display:none}
 footer{text-align:center;color:#77849a;font-size:.78rem;padding:0 20px 30px}
 @media(max-width:850px){.criteria{grid-template-columns:repeat(3,minmax(0,1fr))}.top-grid{grid-template-columns:1fr}}
-@media(max-width:620px){main{padding:0 12px}.panel{padding:17px}.criteria{grid-template-columns:repeat(2,minmax(0,1fr))}#valueSections{grid-template-columns:1fr}.preview-pair{grid-template-columns:1fr}.preview-heading{align-items:flex-start;flex-direction:column}}
+header{padding-right:120px}
+.header-logo{--logo-h:80px;right:45px;padding:6px}
+@media(max-width:620px){main{padding:0 30px}.panel{padding:17px}.criteria{grid-template-columns:repeat(2,minmax(0,1fr))}#valueSections{grid-template-columns:1fr}.preview-pair{grid-template-columns:1fr}.preview-heading{align-items:flex-start;flex-direction:column}}
 @page{size:A4 portrait;margin:10mm}
 @media print{
  body{background:white;color:#111;font-family:Arial,Helvetica,sans-serif}
@@ -96,6 +132,7 @@ footer{text-align:center;color:#77849a;font-size:.78rem;padding:0 20px 30px}
 </head>
 <body>
 <header>
+  <img class="header-logo" src="IMG/logoFYT.png" alt="Logo Finde deinen Zwilling!" onerror="this.remove()">
   <div class="eyebrow">Mündliche Aktivität im Unterricht</div>
   <h1>Finde deinen Zwilling!</h1>
   <p>Erstelle Identitätskarten und lass die Kinder den Mitschüler oder die Mitschülerin mit dem gleichen Profil finden.</p>
@@ -351,6 +388,17 @@ function printCards(){
   area.append(grid);
   window.print();
 }
+function alignLogo(){
+  const logo=document.querySelector('.header-logo');
+  const ref=document.getElementById('criteriaOptions');
+  if(!logo||!ref)return;
+  const headerRight=logo.parentElement.getBoundingClientRect().right;
+  const refRight=ref.getBoundingClientRect().right;
+  logo.style.right=(headerRight-refRight)+'px';
+}
+window.addEventListener('resize',alignLogo);
+window.addEventListener('load',alignLogo);
+alignLogo();
 init();
 </script>
 </body>
