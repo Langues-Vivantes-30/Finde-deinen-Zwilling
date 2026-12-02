@@ -328,7 +328,7 @@ function makeIdentityCard(card,usePreA1Icons=false){
   }
   const table=document.createElement('table');table.className='identity-table';const tbody=document.createElement('tbody');
   card.criteria.forEach((criterion,index)=>{const tr=document.createElement('tr');const td1=document.createElement('td');if(usePreA1Icons){const icon=document.createElement('img');icon.className='criterion-icon';icon.src='IMG/Icon/'+ICON_FILES[criterion.sourceName];icon.alt='';icon.setAttribute('aria-hidden','true');icon.onerror=()=>{td1.textContent=criterion.name;};td1.append(icon);}else{td1.textContent=criterion.name;}const td2=document.createElement('td');td2.textContent=card.profile[index];tr.append(td1,td2);tbody.append(tr);});
-  table.append(tbody);if(sitMarker)name.append(sitMarker);article.append(portraitWrap,name,table);
+  table.append(tbody);if(sitMarker)name.prepend(sitMarker);article.append(portraitWrap,name,table);
   if(card.criteria.some(c=>c.sourceName==='Brüder'||c.sourceName==='Schwestern')){const note=document.createElement('p');note.className='small-note';note.textContent='Zähle deinen Zwilling nicht mit.';note.style.textAlign='center';note.style.margin='7px 0 0';article.append(note);}
   return article;
 }
